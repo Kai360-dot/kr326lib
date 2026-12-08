@@ -29,6 +29,12 @@ uv pip install -e ".[dev]" \
 source .venv/bin/activate
 # edit C++, then just import: it recompiles automatically
 python -c "import kr326lib; print(kr326lib.get_P_ideal_gas(1, 300, 0.0224))"
+# To debug the C++ side of the package compile using cmake:
+cmake -S . -B ./build && cmake --build ./build
+# To install the package locally on your machine
+cmake --install ./build --prefix $HOME/.local
+# Add this line to use it in the CMakeLists.txt of your project
+find_package(kr326 REQUIRED)
 ```
 
 Gotchas:

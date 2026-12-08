@@ -39,7 +39,7 @@ target_link_libraries(kr326lib PRIVATE core_kr326)
 
 # Switch for stub (.pyi) generation
 option(KR326LIB_STUBS "Generate and install the .pyi type stub" ON)
-if(KR326LIB_STUBS)
+if(KR326LIB_STUBS AND SKBUILD)
   # set output-folder location
   set(_stub_out ${CMAKE_CURRENT_BINARY_DIR}/stubs)
   

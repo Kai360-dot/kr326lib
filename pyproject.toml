@@ -50,6 +50,3 @@ dev = [
     "pydata-sphinx-theme>=0.20.0",
     "sphinx>=9.0.4",
 ]
-
-# [project.scripts]
-# realpython = "reader.__main__:main"
