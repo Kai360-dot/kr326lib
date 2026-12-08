@@ -1,9 +1,9 @@
 # Require Cmake 3.15 or newer and use behavior of versions up to 4.1
-cmake_minimum_required(VERSION 3.15...4.1)
+cmake_minimum_required(VERSION 3.18...4.1)
 project(kr326 LANGUAGES CXX)
 
 # C++ Standard Requirements
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Disable compiler extensions for portability
