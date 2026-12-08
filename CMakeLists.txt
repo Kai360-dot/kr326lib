@@ -1,4 +1,4 @@
-# Require Cmake 3.15 or newer and use behavior of versions up to 4.1
+# Require Cmake 3.18 or newer and use behavior of versions up to 4.1
 cmake_minimum_required(VERSION 3.18...4.1)
 project(kr326 LANGUAGES CXX)
 
@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Disable compiler extensions for portability
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Require python 3.11 to be found
+# Require python 3.11+ to be found
 # COMPONENT: Interpreter gives the python executable
 # COMPONENT: Development.Module (required by pybind11)
 find_package(Python 3.11 REQUIRED COMPONENTS Interpreter Development.Module)
@@ -20,25 +20,22 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 # Runs pybind11's local CMakeLists.txt
 add_subdirectory(extern/pybind11)
 
-# Compile each .cpp file into static library (.a)
-add_library(chemlib STATIC src/chem.cpp)
-add_library(mathlib STATIC src/odeint.cpp)
+# Compile .cpp files into static library (.a)
+add_library(core_kr326 STATIC src/chem.cpp src/odeint.cpp)
 
 # Adds -I include, ensuring that preprocessor finds headers for compilation
-target_include_directories(chemlib PUBLIC include)
-target_include_directories(mathlib PUBLIC include)
+# BUILD_INTERFACE is used while building *this* project
+# INSTALL_INTERFACE is used by projects that find the installed package
+target_include_directories(core_kr326 PUBLIC
+$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+$<INSTALL_INTERFACE:include>)
 
 # Build python extension .so from pybind11 bindings
 pybind11_add_module(kr326lib src/bindings.cpp)
 
-# copy static libraries into python extension
+# copy static library into python extension
 # PRIVATE ensures static library functions don't leak into link interface
-target_link_libraries(kr326lib PRIVATE chemlib mathlib)
-
-
-# TARGETS indicates list of target names following
-# Installation DESTINATION is current folder in pip's local build environment
-install(TARGETS kr326lib DESTINATION .)
+target_link_libraries(kr326lib PRIVATE core_kr326)
 
 # Switch for stub (.pyi) generation
 option(KR326LIB_STUBS "Generate and install the .pyi type stub" ON)
@@ -69,6 +66,17 @@ if(KR326LIB_STUBS)
       ${Python_EXECUTABLE} -m pybind11_stubgen kr326lib -o ${_stub_out}
     COMMENT "Generating kr326lib.pyi type stub"
     VERBATIM)
-  # Add stubs next to extension in python-wheel
-  install(FILES ${_stub_out}/kr326lib.pyi DESTINATION .)
+endif()
+if(SKBUILD)
+  # Wheel build through pip. Only the Python files.
+  install(TARGETS kr326lib DESTINATION .)
+  if(KR326LIB_STUBS)
+    install(FILES ${_stub_out}/kr326lib.pyi DESTINATION .)
+  endif()
+else()
+  # Plain CMake install. Only the C++ library, headers and package file.
+  install(TARGETS core_kr326 EXPORT kr326Targets ARCHIVE DESTINATION lib)
+  install(DIRECTORY include/ DESTINATION include)
+  install(EXPORT kr326Targets FILE kr326Config.cmake NAMESPACE kr326::
+          DESTINATION lib/cmake/kr326)
 endif()
