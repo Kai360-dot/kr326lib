@@ -1,6 +1,4 @@
 #include <optional>
-
-#include <optional>
 #include <pybind11/cast.h>
 #include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
@@ -59,4 +57,10 @@ PYBIND11_MODULE(kr326lib, m) {
         py::arg("fun"), py::arg("t_span"), py::arg("y0"),
         py::arg("method") = "RK4", py::arg("t_eval") = std::nullopt,
         py::arg("h") = std::nullopt);
+
+  py::class_<IVPResult>(m, "IVPResult")
+      .def(py::init<DVec, DVecVec>())
+      .def("__repr__", [](const IVPResult &res) { return "<IVPResult>"; })
+      .def_readonly("t", &IVPResult::t_)
+      .def_readonly("y", &IVPResult::y_);
 }

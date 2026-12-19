@@ -2,6 +2,8 @@
 #define ODEINT_HPP
 
 #include <functional>
+#include <optional>
+#include <string>
 #include <vector>
 
 using DVec = std::vector<double>;
