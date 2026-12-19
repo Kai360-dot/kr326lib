@@ -35,6 +35,8 @@ cmake -S . -B ./build && cmake --build ./build
 cmake --install ./build --prefix $HOME/.local
 # Add this line to use it in the CMakeLists.txt of your project
 find_package(kr326 REQUIRED)
+# To reload the python package:
+uv sync --reinstall-package kr326lib
 ```
 
 Gotchas:
